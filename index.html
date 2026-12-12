@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineGraph – Bollywood Movie Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>CineGraph</h1>
+      <p>Ask about Bollywood plots, casts and directors</p>
+    </div>
+    <button id="clear" class="ghost" type="button">New chat</button>
+  </header>
+
+  <section id="chat" class="chat" aria-live="polite">
+    <div id="hero" class="hero">
+      <h2>What do you want to know about Hindi films?</h2>
+      <p>Cast and director questions use the knowledge graph. Story and scene questions search plot summaries.</p>
+      <div class="suggest">
+        <button type="button">Which movies did Aamir Khan act in?</button>
+        <button type="button">Movies about a lost brother</button>
+        <button type="button">Who directed the most films in the data?</button>
+        <button type="button">Plot of a revenge drama and its director</button>
+      </div>
+    </div>
+  </section>
+
+  <form id="form" class="composer" autocomplete="off">
+    <textarea id="input" rows="1" placeholder="Ask about a movie, actor or story…" aria-label="Message"></textarea>
+    <button id="send" type="submit" aria-label="Send message">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+  </form>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

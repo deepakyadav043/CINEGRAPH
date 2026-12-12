@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -12,7 +11,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["*"],
-    allow_headers=["*"]
+    allow_headers=["*"],
 )
 
 
@@ -27,22 +26,19 @@ def home():
 
 @app.post("/chat")
 def chat_endpoint(req: ChatRequest):
-
     try:
         if not req.message.strip():
             raise HTTPException(
                 status_code=400,
-                detail="Message cannot be empty"
+                detail="Message cannot be empty",
             )
 
         start = len(chatbot.message_history)
-
         reply = chatbot.chat(req.message)
 
         if isinstance(reply, list):
             reply = "".join(
-                p.get("text", "") if isinstance(p, dict)
-                else str(p)
+                p.get("text", "") if isinstance(p, dict) else str(p)
                 for p in reply
             )
 
@@ -54,25 +50,19 @@ def chat_endpoint(req: ChatRequest):
 
         return {
             "reply": reply,
-            "tools": used_tools
+            "tools": used_tools,
         }
 
     except HTTPException:
         raise
-
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.post("/reset")
 def reset_chat():
-
     chatbot.message_history.clear()
-
     return {
         "ok": True,
-        "message": "Chat history cleared successfully"
+        "message": "Chat history cleared successfully",
     }

@@ -9,8 +9,8 @@ if not GOOGLE_API_KEY:
     raise ValueError("Gemini API key missing!")
 
 
-# from dotenv import load_dotenv
-# load_dotenv()
+from dotenv import load_dotenv
+load_dotenv()
 from rich import print
 
 import os
@@ -76,7 +76,7 @@ if neo4j_count > 0 and vector_count>0:
 else:
     print("First time loading")
     loader = CSVLoader(
-        file_path =r"dataset.csv\wiki_movie_plots_deduped.csv",
+        file_path = "dataset.csv/wiki_movie_plots_deduped.csv",
         encoding = "utf-8",
         content_columns = ["Plot"],
         metadata_columns= ["Release Year","Title","Origin/Ethnicity","Director","Cast","Genre","Wiki Page"]

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8000";
+const API_URL = location.protocol === "file:" ? "http://localhost:8000" : "";
 
 const chat = document.getElementById("chat");
 const hero = document.getElementById("hero");

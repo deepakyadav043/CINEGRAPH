@@ -3,6 +3,7 @@ import certifi
 from dotenv import load_dotenv
 from rich import print
 
+
 load_dotenv()
 os.environ["SSL_CERT_FILE"] = certifi.where()
 
@@ -49,6 +50,8 @@ vector_store = PineconeVectorStore.from_existing_index(
 )
 
 
+import json
+
 @tool
 def vector_tool(query: str, k: int = 5) -> str:
     """
@@ -90,6 +93,10 @@ def graph_tool(cypher_query: str) -> str:
     try:
         print(f"Executing Cypher -> {clean_cypher}")
         results = graph.query(clean_cypher)
+
+        print("\nNEO4J RAW RESULTS:")
+        print(results)
+
         if results:
             return str(results)
         return "No graph records found for this query."
@@ -135,43 +142,93 @@ chain_without_tools = prompt_template | model
 message_history = []
 
 
-def chat(user_input: str) -> str:
-    checkpoint = len(message_history)
+from typing import Optional
+
+def chat(user_input: str, history: Optional[list] = None) -> str:
+
+    if history is None:
+        history = message_history
+
+    checkpoint = len(history)
+
     try:
-        message_history.append(HumanMessage(content=user_input))
+        history.append(HumanMessage(content=user_input))
 
-        ai_response = chain_with_tools.invoke({"messages": message_history})
-        message_history.append(ai_response)
+        # STEP 1: Initial LLM response
+        ai_response = chain_with_tools.invoke(
+            {"messages": history}
+        )
 
-        if ai_response.tool_calls:
-            print(f"Tool calling: {ai_response.tool_calls}")
+        # STEP 2: Tool execution loop
+        max_iterations = 5
+
+        for iteration in range(max_iterations):
+
+            print(f"\nTool Calling Round: {iteration + 1}")
+
+            # Preserve AI response in conversation history
+            history.append(ai_response)
+
+            # If no more tool calls, return final answer
+            if not ai_response.tool_calls:
+
+                answer = str_parser.invoke(ai_response)
+
+                if answer and answer.strip():
+                    history.append(ai_response)
+                    return answer
+
+                return "Sorry, I couldn't generate a response."
+
+            # Execute all requested tools
             for tool_call in ai_response.tool_calls:
-                tool_name = tool_call["name"]
-                selected_tool = tools_with_name.get(tool_name)
-                if not selected_tool:
-                    tool_output = f"Unknown tool: {tool_name}"
-                else:
-                    tool_output = selected_tool.invoke(tool_call["args"])
 
-                message_history.append(
+                tool_name = tool_call["name"]
+                tool_args = tool_call["args"]
+                tool_id = tool_call["id"]
+
+                print(f"\nCalling Tool: {tool_name}")
+                print(f"Arguments: {tool_args}")
+
+                selected_tool = tools_with_name.get(tool_name)
+
+                if selected_tool is None:
+                    tool_output = f"Unknown tool: {tool_name}"
+
+                else:
+                    tool_output = selected_tool.invoke(tool_args)
+
+                print(f"\n{tool_name} OUTPUT:")
+                print(tool_output)
+
+                # Send tool output back to LLM
+                history.append(
                     ToolMessage(
                         content=str(tool_output),
                         name=tool_name,
-                        tool_call_id=tool_call["id"],
+                        tool_call_id=tool_id,
                     )
                 )
 
-            final_response = chain_without_tools.invoke({"messages": message_history})
-            message_history.append(final_response)
-            return str_parser.invoke(final_response)
+            # STEP 3: Ask LLM what to do next
+            print("\nSending tool results back to Gemini...")
 
-        return str_parser.invoke(ai_response)
+            ai_response = chain_with_tools.invoke(
+                {"messages": history}
+            )
 
-    except Exception:
-        # Roll back partial turn so dangling tool_calls never break future requests
-        del message_history[checkpoint:]
+        return (
+            "Maximum tool-calling iterations reached. "
+            "Please try a more specific question."
+        )
+
+    except Exception as e:
+
+        del history[checkpoint:]
+
+        print(f"\nCHAT ERROR: {repr(e)}")
+
         raise
-
 
 if __name__ == "__main__":
     print("Welcome to CHATBOT")

@@ -1,44 +1,256 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CineGraph – Bollywood Movie Assistant</title>
+<meta name="theme-color" content="#100d20">
+
+<title>CineGraph — Movie Intelligence</title>
+
+<script>
+try {
+  const saved = localStorage.getItem("cg-theme");
+  const preferred = matchMedia("(prefers-color-scheme: light)").matches
+    ? "light" : "dark";
+
+  document.documentElement.dataset.theme = saved || preferred;
+} catch (_) {
+  document.documentElement.dataset.theme = "dark";
+}
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<main class="app">
-  <header class="top">
-    <div class="brand">
-      <h1>CineGraph</h1>
-      <p>Ask about Bollywood plots, casts and directors</p>
-    </div>
-    <button id="clear" class="ghost" type="button">New chat</button>
-  </header>
 
-  <section id="chat" class="chat" aria-live="polite">
-    <div id="hero" class="hero">
-      <h2>What do you want to know about Hindi films?</h2>
-      <p>Cast and director questions use the knowledge graph. Story and scene questions search plot summaries.</p>
-      <div class="suggest">
-        <button type="button">Which movies did Aamir Khan act in?</button>
-        <button type="button">Movies about a lost brother</button>
-        <button type="button">Who directed the most films in the data?</button>
-        <button type="button">Plot of a revenge drama and its director</button>
-      </div>
-    </div>
-  </section>
+<div class="shell">
 
-  <form id="form" class="composer" autocomplete="off">
-    <textarea id="input" rows="1" placeholder="Ask about a movie, actor or story…" aria-label="Message"></textarea>
-    <button id="send" type="submit" aria-label="Send message">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  <aside class="side" id="side">
+
+    <a class="logo" href="#">
+      <span class="reel" data-reel></span>
+      <span>Cine<span>Graph</span></span>
+    </a>
+
+    <button class="new" id="new" type="button">
+      <span class="new-icon">＋</span>
+      <span>New conversation</span>
+      <kbd>⌘ K</kbd>
     </button>
-  </form>
-</main>
+
+    <div class="side-label">YOUR WORKSPACE</div>
+
+    <div class="history-head">
+      <span>Recent chats</span>
+      <span class="history-dot"></span>
+    </div>
+
+    <div class="list" id="list" aria-label="Saved chats"></div>
+
+    <div class="side-footer">
+
+      <div class="side-note">
+        <span class="online-dot"></span>
+        <span>Movie knowledge base</span>
+        <strong>Connected</strong>
+      </div>
+
+      <button class="theme" id="theme" type="button"></button>
+
+      <div class="side-version">
+        CINEGRAPH <span>•</span> HYBRID GRAPHRAG
+      </div>
+
+    </div>
+
+  </aside>
+
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+
+    <header class="bar">
+
+      <button id="menu" type="button" aria-label="Toggle sidebar"
+        title="Toggle sidebar (Ctrl+B)" aria-expanded="true">☰</button>
+
+      <div class="mobile-brand">
+        <span class="reel mini" data-reel></span>
+        CineGraph
+      </div>
+
+      <span class="top-pill">
+        <span class="online-dot"></span>
+        AI MOVIE INTELLIGENCE
+      </span>
+
+    </header>
+
+    <section class="chat" id="chat" aria-live="polite">
+
+      <div class="hero" id="hero">
+
+          <figure class="hero-banner">
+            <img src="assets\CineGraph Chatbot Cinema Banner.png"
+                alt="Welcome to CineGraph Chatbot"
+                width="1200" height="400" fetchpriority="high">
+          </figure>
+
+        <div class="hero-mark">
+          <span class="reel big" data-reel></span>
+        </div>
+
+        <div class="eyebrow">
+          <span class="eyebrow-line"></span>
+          YOUR PERSONAL FILM COMPANION
+        </div>
+
+        <h1>
+          Every film has a story.
+          <br>
+          <span>Let's uncover it.</span>
+        </h1>
+
+        <p class="hero-copy">
+          Explore Hindi cinema through people, plots and connections.
+          <br class="desktop-break">
+          Ask a question or discover something unexpected.
+        </p>
+
+        <div class="prompt-heading">
+          <span>START EXPLORING</span>
+          <span class="prompt-caption">
+            A few ideas to get you started
+          </span>
+        </div>
+
+        <div class="cards">
+
+          <button type="button"
+          data-q="Which movies did Aamir Khan act in?">
+
+            <span class="card-icon graph-icon">✳</span>
+
+            <span class="card-copy">
+              <b>Explore an actor</b>
+              <small>Which movies did Aamir Khan act in?</small>
+              <em>KNOWLEDGE GRAPH</em>
+            </span>
+
+            <span class="card-arrow">↗</span>
+          </button>
+
+          <button type="button"
+          data-q="Movies about two brothers separated in childhood">
+
+            <span class="card-icon story-icon">⌕</span>
+
+            <span class="card-copy">
+              <b>Find a story</b>
+              <small>Movies about two brothers separated in childhood</small>
+              <em>PLOT DISCOVERY</em>
+            </span>
+
+            <span class="card-arrow">↗</span>
+          </button>
+
+          <button type="button"
+          data-q="Who directed the most films in the database?">
+
+            <span class="card-icon director-icon">▤</span>
+
+            <span class="card-copy">
+              <b>Meet the filmmakers</b>
+              <small>Who directed the most films in the database?</small>
+              <em>KNOWLEDGE GRAPH</em>
+            </span>
+
+            <span class="card-arrow">↗</span>
+          </button>
+
+          <button type="button"
+          data-q="Find a revenge story and tell me who directed it">
+
+            <span class="card-icon hybrid-icon">⌘</span>
+
+            <span class="card-copy">
+              <b>Connect the clues</b>
+              <small>Find a revenge story and tell me who directed it</small>
+              <em>HYBRID SEARCH</em>
+            </span>
+
+            <span class="card-arrow">↗</span>
+          </button>
+
+        </div>
+      </div>
+
+    </section>
+
+    <div class="composer-wrap">
+
+      <form class="composer" id="form" autocomplete="off">
+
+        <button class="mic" id="mic"
+        type="button" aria-label="Speak your question">
+
+          <svg viewBox="0 0 24 24" width="20" height="20"
+          fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+
+          </svg>
+        </button>
+
+        <textarea id="input" rows="1"
+        placeholder="Ask about a movie, actor, director or story..."
+        aria-label="Message"></textarea>
+
+        <button id="send" type="submit" aria-label="Send message">
+
+          <svg viewBox="0 0 24 24" width="20" height="20"
+          fill="none" stroke="currentColor" stroke-width="2.3"
+          stroke-linecap="round" stroke-linejoin="round">
+
+            <path d="M12 19V5M5 12l7-7 7 7"/>
+
+          </svg>
+
+        </button>
+
+      </form>
+
+      <div class="composer-meta">
+        <span>
+          Powered by <strong>Gemini</strong> +
+          <strong>Hybrid GraphRAG</strong>
+        </span>
+
+        <span>
+          <kbd>ENTER</kbd> to send
+          <i>·</i>
+          <kbd>SHIFT + ENTER</kbd> for new line
+        </span>
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
 <script src="script.js"></script>
+
 </body>
 </html>
